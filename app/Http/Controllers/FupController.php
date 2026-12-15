@@ -158,6 +158,13 @@ class FupController extends Controller
         return $nn ? round(array_sum($nn), 6) : null;
     }
 
+    /** TOTAL do realizado: no realizado e no entrante "Outros" já inclui o Chip, então a coluna Chip (índice 5) fica fora
+     *  (a planilha somava as duas e contava o Chip duas vezes; corrigido em 15/12/2026, decisão do usuário). */
+    private static function totalReal(array $vals): ?float
+    {
+        return self::sumOrNull(array_diff_key(array_slice($vals, 0, 7), [5 => true]));
+    }
+
     private function build(): array
     {
         $P = [];
@@ -278,9 +285,10 @@ class FupController extends Controller
                         $day['actual'][$e][$t] = self::f($live[$d]["$e,$t"]);
                     }
                 }
-                foreach (['need', 'commit', 'actual'] as $key) {
+                foreach (['need', 'commit'] as $key) {
                     $day[$key][$e][7] = self::sumOrNull(array_slice($day[$key][$e], 0, 7));
                 }
+                $day['actual'][$e][7] = self::totalReal($day['actual'][$e]);
             }
             foreach (['pctCommit' => ['actual', 'commit'], 'pctNeed' => ['actual', 'need'], 'pctCommitNeed' => ['commit', 'need']] as $key => [$a, $b]) {
                 $day[$key] = [];
@@ -420,6 +428,16 @@ class FupController extends Controller
         }
 
         [$days, $monthly, $capacity, $legAte] = $this->legado($days, $monthly, $capacity);
+
+        // dias do legado trazem o TOTAL da planilha (Chip contado duas vezes): recalcula o TOTAL do realizado e os % dele
+        foreach ($days as &$day) {
+            for ($e = 0; $e < 13; $e++) {
+                $day['actual'][$e][7] = self::totalReal($day['actual'][$e]);
+                $day['pctCommit'][$e][7] = self::ratio($day['actual'][$e][7], $day['commit'][$e][7]);
+                $day['pctNeed'][$e][7] = self::ratio($day['actual'][$e][7], $day['need'][$e][7]);
+            }
+        }
+        unset($day);
 
         // cobertura de entrantes D-1: entrante do dia ÷ média dos 4 mesmos dias da semana anteriores (Reparo, Instalação e MEs).
         // Entrante congelado: aba ENTRANTE onde a planilha cobre, senão a foto da manhã seguinte (a base atual perde o mês anterior)
