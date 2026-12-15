@@ -20,9 +20,9 @@ class FupAcessoController extends Controller
     // telas liberáveis (id = chave do VIEWS no app.js). O assistente (chat) só existe no portal local.
     public const TELAS = [
         ['resumo', 'Resumo'], ['entrantes', 'Entrantes'], ['backlog', 'Backlog'], ['mapa', 'Mapa'], ['metas', 'Metas do mês'],
-        ['capacity', 'Capacity'], ['conferencia', 'Conferência'], ['compromisso', 'Compromisso D0 (lançar)'],
+        ['capacity', 'Capacity'], ['rota', 'Rota de hoje'], ['conferencia', 'Conferência'], ['compromisso', 'Compromisso D0 (lançar)'],
     ];
-    public const TELA_IDS = ['resumo', 'entrantes', 'backlog', 'mapa', 'metas', 'capacity', 'conferencia', 'compromisso'];
+    public const TELA_IDS = ['resumo', 'entrantes', 'backlog', 'mapa', 'metas', 'capacity', 'rota', 'conferencia', 'compromisso'];
     public const SENHA_MIN = 8;
     private const SESSAO_H = 12, MAX_ERROS = 5, BLOQUEIO_S = 300;
 

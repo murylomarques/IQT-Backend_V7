@@ -34,6 +34,7 @@ use App\Http\Controllers\CampanhaNotaMaximaController;
 use App\Http\Controllers\FupController;
 use App\Http\Controllers\FupAcessoController;
 use App\Http\Controllers\FupCompromissoController;
+use App\Http\Controllers\FupRotaController;
 use App\Http\Middleware\IsAdmin;
 use App\Services\ActivityLogService;
 
@@ -120,6 +121,7 @@ Route::middleware('api')->group(function () {
         Route::post('/compromisso', [FupCompromissoController::class, 'salvar']);
         Route::post('/compromisso/prorrogar', [FupCompromissoController::class, 'prorrogar']);
         Route::get('/compromisso/log', [FupCompromissoController::class, 'log']);
+        Route::get('/rota', [FupRotaController::class, 'rota']);
     });
 
     // Monitor SP publico por link magico (somente leitura)
